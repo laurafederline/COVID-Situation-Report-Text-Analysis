@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-16T14:52:38.489735Z",
+  "_captured_run_id": "r_cc33b101d9ac4d98b6b0a5a0cd0efd26",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.TXT_HEADERS has 9 observations and 3 variables.",
+    "NOTE: There were 9 observations read from the data set WORK.TXT_HEADERS.",
+    "NOTE: The data set SITREPS.TXT_HEADERS has 9 observations and 3 variables.",
+    "NOTE: There were 9 observations read from the data set SITREPS.TXT_HEADERS."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": []
+  }
+}

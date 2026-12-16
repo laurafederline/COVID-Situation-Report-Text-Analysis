@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-16T14:52:39.743197Z",
+  "_captured_run_id": "r_f6f1771e97da435fa46762678f6cb3b1",
+  "status": "ok",
+  "exit_code": 1,
+  "log_contains": [
+    "NOTE: The data set SITREPS.TXT_HEADERS_ALIAS has 2 observations and 4 variables.",
+    "NOTE: There were 2 observations read from the data set SITREPS.TXT_HEADERS_ALIAS.",
+    "NOTE: The data set WORK.TXT_SENTENCES has 72 observations and 5 variables.",
+    "NOTE: The data set WORK.TXT_100WORDS has 6 observations and 5 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": []
+  }
+}

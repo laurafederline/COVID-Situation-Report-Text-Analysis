@@ -1,0 +1,108 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* sitreps library and a small stand-in for the imported section headers */
+4          libname sitreps '.';
+NOTE: Libref SITREPS was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_cc33b101d9ac4d98b6b0a5a0cd0efd26
+5          data txt_headers;
+6          	length header $60 text $200;
+7          	input sitrep header $char60.;
+8          	text='sample text';
+9          	datalines;
+19         ;
+20         run;
+
+NOTE: The data set WORK.TXT_HEADERS has 9 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+21         data sitreps.txt_headers;
+22         	set txt_headers;
+23         run;
+
+NOTE: There were 9 observations read from the data set WORK.TXT_HEADERS.
+NOTE: The data set SITREPS.TXT_HEADERS has 9 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+24
+25         /* ​​​​​​​Match similar headers with header alias */
+26
+27         *See what headers exist and for what reports;
+28         proc freq data=sitreps.txt_headers;
+29         	tables header;
+30         run;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+31
+32         proc sort data=sitreps.txt_headers; by header sitrep; run;
+NOTE: There were 9 observations read from the data set SITREPS.TXT_HEADERS.
+NOTE: The data set SITREPS.TXT_HEADERS has 9 observations and 3 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+33         proc print data=sitreps.txt_headers;
+34         	var header sitrep;
+35         run;
+
+NOTE: There were 9 observations read from the data set SITREPS.TXT_HEADERS.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+36
+37         *Create aliases to group headers (most common header used for alias);
+38         data alias;
+39         	length header_alias $41;
+40         	set txt_headers;
+41         	if header in ('HIGHLIGHTS','SUMMARY')
+42         		then header_alias = 'Highlights';
+43         	else if header in ('RECOMMENDATIONS AND ADVICE','RECOMMENDATIONS AND ADVICE FOR THE PUBLIC')
+44         		then header_alias = 'Recommendations and Advice for the Public';
+45         	else if header in ('SITUATION IN FOCUS','SUBJECT IN FOCUS','TECHNICAL FOCUS')
+46         		then header_alias = 'Subject in Focus';
+47         	else header_alias = propcase(header);
+48         run;
+
+NOTE: There were 9 observations read from the data set WORK.TXT_HEADERS.
+NOTE: The data set WORK.ALIAS has 9 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+49
+50         proc print data=alias;
+51         	var header header_alias;
+52         run;
+
+NOTE: There were 9 observations read from the data set WORK.ALIAS.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+53
+54         data sitreps.txt_headers_alias;
+55         	set alias;
+56         run;
+
+NOTE: There were 9 observations read from the data set WORK.ALIAS.
+NOTE: The data set SITREPS.TXT_HEADERS_ALIAS has 9 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
