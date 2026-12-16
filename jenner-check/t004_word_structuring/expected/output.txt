@@ -1,0 +1,29 @@
+                                                   The Jenner System            14:52 Wednesday, December 16, 2026     1
+
+                                                   The FREQ Procedure
+
+                                                                      Cumulative    Cumulative
+                          txt_1word_clean    Frequency     Percent     Frequency      Percent
+                          --------------------------------------------------------------------
+                          cases                     3       37.50             3        37.50
+                          coronavirus               1       12.50             4        50.00
+                          ncov                      1       12.50             5        62.50
+                          quarantine                2       25.00             7        87.50
+                          surveillance              1       12.50             8       100.00
+
+                                                   The Jenner System            14:52 Wednesday, December 16, 2026     2
+
+------------------------------------------------------- sitrep=1 -------------------------------------------------------
+
+                                                   The FREQ Procedure
+
+                                                                      Cumulative    Cumulative
+                          txt_1word_clean    Frequency     Percent     Frequency      Percent
+                          --------------------------------------------------------------------
+                          cases                     3       37.50             3        37.50
+                          coronavirus               1       12.50             4        50.00
+                          ncov                      1       12.50             5        62.50
+                          quarantine                2       25.00             7        87.50
+                          surveillance              1       12.50             8       100.00
+
+

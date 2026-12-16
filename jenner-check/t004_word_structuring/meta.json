@@ -1,0 +1,7 @@
+{
+  "bundle": "t004_word_structuring",
+  "source_file": "step5_WordStructuring.sas",
+  "source_blob_sha": "40cd284d5ee5ff5013aabf9c545fa74369aa9745",
+  "source_commit": "a846dd16df1a3734a2ef299ed61cffd7b8beb884",
+  "notes": "step5_WordStructuring.sas unchanged (clean words, common-word removal, PROC FREQ and PROC MEANS counts); one sample report of 12 words supplied in autoexec."
+}

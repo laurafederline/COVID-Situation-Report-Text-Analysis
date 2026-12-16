@@ -1,0 +1,201 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* sitreps library and a small stand-in for the one-word-per-row dataset */
+4          libname sitreps '.';
+NOTE: Libref SITREPS was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_c5ecf433a6a94aff9e05710b29368155
+5          data sitreps.txt_1word;
+6          	length header_alias $41 text_1word $20;
+7          	input sitrep header_alias $char20. text_1word $;
+8          	datalines;
+21         ;
+22         run;
+
+NOTE: The data set SITREPS.TXT_1WORD has 12 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+23
+24         /* Further structuring 1word dataset */
+25
+26         /* Stripping words of numbers and symbols, and making all letters lowercase */
+27         	data txt_1word_clean;
+28         		set sitreps.txt_1word;
+29         		if find(text_1word,"@") =  0;
+30         		txt_1word_clean = compress(lowcase(text_1word),"","ka");
+31         		drop text_1word;
+32         		if txt_1word_clean^="";
+33         	run;
+
+NOTE: There were 12 observations read from the data set SITREPS.TXT_1WORD.
+NOTE: The data set WORK.TXT_1WORD_CLEAN has 11 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+34
+35
+36         /* Remove common English words */
+37         	/* common words
+38         		https://gist.github.com/deekayen/4148741 */
+39         	data common_words;
+40         		input txt_1word_clean $;
+41         		datalines;
+148        	;
+149        	run;
+
+NOTE: The data set WORK.COMMON_WORDS has 100 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+150
+151        	data common_words;
+152        		set common_words;
+153        		txt_1word_clean = compress(lowcase(txt_1word_clean),"","ka");
+154        		if txt_1word_clean^="";
+155        	run;
+
+NOTE: There were 100 observations read from the data set WORK.COMMON_WORDS.
+NOTE: The data set WORK.COMMON_WORDS has 100 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+156
+157        	/* Remove top words from text_1word_clean dataset */
+158        	proc sort data=common_words; by txt_1word_clean; run;
+NOTE: There were 100 observations read from the data set WORK.COMMON_WORDS.
+NOTE: The data set WORK.COMMON_WORDS has 100 observations and 1 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+159        	proc sort data=work.txt_1word_clean; by txt_1word_clean; run;
+NOTE: There were 11 observations read from the data set WORK.TXT_1WORD_CLEAN.
+NOTE: The data set WORK.TXT_1WORD_CLEAN has 11 observations and 3 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+160        	data sitreps.txt_1word_clean;
+161        		merge txt_1word_clean (in=a) common_words (in=b);
+162        		by txt_1word_clean;
+163        		if b=0;
+164        		*if not b then output test;
+165        	run;
+WARNING: Multiple lengths were specified for the BY variable txt_1word_clean by input data sets. This may cause unexpected results.
+
+NOTE: There were 11 observations read from the data set WORK.TXT_1WORD_CLEAN.
+NOTE: There were 100 observations read from the data set WORK.COMMON_WORDS.
+NOTE: The data set SITREPS.TXT_1WORD_CLEAN has 8 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+166
+167        /* Remove words with length < 2 */
+168        data sitreps.txt_1word_clean;
+169        	set sitreps.txt_1word_clean;
+170        	if length(txt_1word_clean) > 2;
+171        run;
+
+NOTE: There were 8 observations read from the data set SITREPS.TXT_1WORD_CLEAN.
+NOTE: The data set SITREPS.TXT_1WORD_CLEAN has 8 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+172
+173        /* Add freq and freq % variables */
+174
+175        proc freq data=sitreps.txt_1word_clean;
+176        	tables txt_1word_clean / out=total_freq;
+177        run;
+NOTE: The data set WORK.TOTAL_FREQ has 5 observations and 3 variables.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+178
+179        proc freq data=sitreps.txt_1word_clean;
+180        	by sitrep;
+181        	tables txt_1word_clean / out=total_freq;
+182        run;
+NOTE: The data set WORK.TOTAL_FREQ has 5 observations and 4 variables.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+183
+184
+185        data txt_freqs;
+186        	set sitreps.txt_1word_clean;
+187        	one=1;
+188        run;
+
+NOTE: There were 8 observations read from the data set SITREPS.TXT_1WORD_CLEAN.
+NOTE: The data set WORK.TXT_FREQS has 8 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+189
+190        ods select none;
+191        ods output summary = sitrep_freq;
+192        proc means data = txt_freqs n completetypes;
+193          class sitrep header_alias txt_1word_clean;
+194          freq one;
+195          var one;
+196        run;
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+197
+198
+199        ods select none;;
+200        proc freq data=sitrep_freq;
+201        	by sitrep;
+202        	table txt_1word_clean /list out=sitrep_freqp;
+203        	weight one_N /zeros;
+204        run;
+NOTE: The data set WORK.SITREP_FREQP has 5 observations and 4 variables.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+205
+206        data sitreps.txt_freqs;
+207        	set sitrep_freqp;
+208        run;
+
+NOTE: There were 5 observations read from the data set WORK.SITREP_FREQP.
+NOTE: The data set SITREPS.TXT_FREQS has 5 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+209
+210
+211
+212
+213
+214

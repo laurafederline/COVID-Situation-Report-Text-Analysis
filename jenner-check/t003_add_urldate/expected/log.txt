@@ -1,0 +1,310 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* sitreps library and small stand-ins for the datasets built in the earlier steps */
+4          libname sitreps '.';
+NOTE: Libref SITREPS was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_6aa8e02c7e9e40a09780627f4950a1e8
+5          data txt_fullstring;
+6          	length text $40;
+7          	do sitrep=1 to 100;
+8          		text=cats('Report number ',sitrep);
+9          		output;
+10         	end;
+11         run;
+
+NOTE: The data set WORK.TXT_FULLSTRING has 100 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+12         data sitreps.txt_headers_alias;
+13         	length header_alias $20;
+14         	do sitrep=1 to 100;
+15         		header_alias='Highlights';
+16         		output;
+17         	end;
+18         run;
+
+NOTE: The data set SITREPS.TXT_HEADERS_ALIAS has 100 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+19         data txt_sentences;
+20         	length text_sentence $40;
+21         	do sitrep=1 to 100;
+22         		sentence_num=1;
+23         		text_sentence='One sentence.';
+24         		output;
+25         	end;
+26         run;
+
+NOTE: The data set WORK.TXT_SENTENCES has 100 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+27         data txt_100words;
+28         	length text_100words $40;
+29         	do sitrep=1 to 100;
+30         		section_num=1;
+31         		text_100words='A hundred words.';
+32         		output;
+33         	end;
+34         run;
+
+NOTE: The data set WORK.TXT_100WORDS has 100 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+35         data txt_1word;
+36         	length text_1word $20;
+37         	do sitrep=1 to 100;
+38         		text_1word='word';
+39         		output;
+40         	end;
+41         run;
+
+NOTE: The data set WORK.TXT_1WORD has 100 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+42
+43         /* Create dateURL dataset */
+44
+45         *Calculating difference between raw date value and report number;
+46         	%let first_day=21jan2020;
+47         	%let first_date=%sysfunc(inputn(&first_day,anydtdte9.));
+48         	%let report_calc=%eval(&first_date-1);
+49
+50         *Create sitrep and date variable;
+51         	data dateURL;
+52         		do sitrep = 1 to 100;
+53         			date = sitrep + &report_calc;
+54         			output;
+55         		end;
+56         		format date date.;
+57         	run;
+
+NOTE: The data set WORK.DATEURL has 100 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+58
+59         *Create URL variable;
+60         	%macro url_variable (first,last,url_end);
+61         		%let f_date=%sysfunc(inputn(&first,anydtdte9.));
+62         		%let l_date=%sysfunc(inputn(&last,anydtdte9.));
+63
+64         		data dateURL;
+65         			set dateURL;
+66         			length url $160;
+67         			if date in (&f_date:&l_date) then
+68         				url = cats("https://www.who.int/docs/default-source/coronaviruse/situation-reports/",put(date,yymmddn.),"-sitrep-",put(sitrep,3.),"&url_end.");
+69         		run;
+70         	%mend url_variable;
+71
+72         	%url_variable(21jan2020,25jan2020,-2019-ncov.pdf);
+
+NOTE: There were 100 observations read from the data set WORK.DATEURL.
+NOTE: The data set WORK.DATEURL has 100 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+73         	%url_variable(26jan2020,27jan2020,-2019--ncov.pdf);
+
+NOTE: There were 100 observations read from the data set WORK.DATEURL.
+NOTE: The data set WORK.DATEURL has 100 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+74         	%url_variable(28jan2020,28jan2020,-ncov-cleared.pdf);
+
+NOTE: There were 100 observations read from the data set WORK.DATEURL.
+NOTE: The data set WORK.DATEURL has 100 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+75         	%url_variable(29jan2020,29jan2020,-ncov-v2.pdf);
+
+NOTE: There were 100 observations read from the data set WORK.DATEURL.
+NOTE: The data set WORK.DATEURL has 100 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+76         	%url_variable(30jan2020,12feb2020,-ncov.pdf);
+
+NOTE: There were 100 observations read from the data set WORK.DATEURL.
+NOTE: The data set WORK.DATEURL has 100 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+77         	%url_variable(02feb2020,02feb2020,-ncov-v3.pdf);
+
+NOTE: There were 100 observations read from the data set WORK.DATEURL.
+NOTE: The data set WORK.DATEURL has 100 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+78         	%url_variable(13feb2020,29apr2020,-covid-19.pdf);
+
+NOTE: There were 100 observations read from the data set WORK.DATEURL.
+NOTE: The data set WORK.DATEURL has 100 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+79         	%url_variable(03apr2020,03apr2020,-covid-19-mp.pdf);
+
+NOTE: There were 100 observations read from the data set WORK.DATEURL.
+NOTE: The data set WORK.DATEURL has 100 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+80         	%url_variable(17apr2020,17apr2020,-covid-191b6cccd94f8b4f219377bff55719a6ed.pdf);
+
+NOTE: There were 100 observations read from the data set WORK.DATEURL.
+NOTE: The data set WORK.DATEURL has 100 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+81
+82
+83         /* Merge dateURL into all data structures and save to library */
+84         	proc sort data=txt_fullstring; by sitrep; run;
+NOTE: There were 100 observations read from the data set WORK.TXT_FULLSTRING.
+NOTE: The data set WORK.TXT_FULLSTRING has 100 observations and 2 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+85         	data sitreps.txt_fullstring;
+86         		merge dateURL txt_fullstring;
+87         		by sitrep;
+88         	run;
+
+NOTE: There were 100 observations read from the data set WORK.DATEURL.
+NOTE: There were 100 observations read from the data set WORK.TXT_FULLSTRING.
+NOTE: The data set SITREPS.TXT_FULLSTRING has 100 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+89
+90         	proc sort data=sitreps.txt_headers_alias; by sitrep; run;
+NOTE: There were 100 observations read from the data set SITREPS.TXT_HEADERS_ALIAS.
+NOTE: The data set SITREPS.TXT_HEADERS_ALIAS has 100 observations and 2 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+91         	data sitreps.txt_headers;
+92         		merge dateURL sitreps.txt_headers_alias;
+93         		by sitrep;
+94         	run;
+
+NOTE: There were 100 observations read from the data set WORK.DATEURL.
+NOTE: There were 100 observations read from the data set SITREPS.TXT_HEADERS_ALIAS.
+NOTE: The data set SITREPS.TXT_HEADERS has 100 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+95
+96         	proc sort data=txt_sentences; by sitrep; run;
+NOTE: There were 100 observations read from the data set WORK.TXT_SENTENCES.
+NOTE: The data set WORK.TXT_SENTENCES has 100 observations and 3 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+97         	data sitreps.txt_sentences;
+98         		merge dateURL txt_sentences;
+99         		by sitrep;
+100        	run;
+
+NOTE: There were 100 observations read from the data set WORK.DATEURL.
+NOTE: There were 100 observations read from the data set WORK.TXT_SENTENCES.
+NOTE: The data set SITREPS.TXT_SENTENCES has 100 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+101
+102        	proc sort data=txt_100words; by sitrep; run;
+NOTE: There were 100 observations read from the data set WORK.TXT_100WORDS.
+NOTE: The data set WORK.TXT_100WORDS has 100 observations and 3 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+103        	data sitreps.txt_100words;
+104        		merge dateURL txt_100words;
+105        		by sitrep;
+106        	run;
+
+NOTE: There were 100 observations read from the data set WORK.DATEURL.
+NOTE: There were 100 observations read from the data set WORK.TXT_100WORDS.
+NOTE: The data set SITREPS.TXT_100WORDS has 100 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+107
+108        	proc sort data=txt_1word; by sitrep; run;
+NOTE: There were 100 observations read from the data set WORK.TXT_1WORD.
+NOTE: The data set WORK.TXT_1WORD has 100 observations and 2 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+109        	data sitreps.txt_1word;
+110        		merge dateURL txt_1word;
+111        		by sitrep;
+112        	run;
+
+NOTE: There were 100 observations read from the data set WORK.DATEURL.
+NOTE: There were 100 observations read from the data set WORK.TXT_1WORD.
+NOTE: The data set SITREPS.TXT_1WORD has 100 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+

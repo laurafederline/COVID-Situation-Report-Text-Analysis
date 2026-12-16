@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_header_alias",
+  "source_file": "step2_Header_Alias.sas",
+  "source_blob_sha": "efe83aedbe8d16876afff9ec3634329941b0ffce",
+  "source_commit": "a846dd16df1a3734a2ef299ed61cffd7b8beb884",
+  "notes": "Header aliasing from step2_Header_Alias.sas unchanged; sitreps library and nine sample section headers supplied in autoexec in place of the xlsx import."
+}
